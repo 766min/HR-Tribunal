@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<h1 class="text-3xl font-bold">실험 및 운영</h1>
+<section class="panel">
+<h2 class="text-lg font-semibold">심사 상태</h2>
+<ul>{% for key, count in counts.items() %}<li>{{ key }} · {{ count }}건</li>{% else %}<li>등록된 심사 없음</li>{% endfor %}</ul>
+</section>
+{% if report %}
+<section class="panel">
+<h2 class="text-lg font-semibold">토론 실험 · 고정 모델</h2>
+<table class="w-full text-left"><thead><tr><th scope="col">방식</th><th scope="col">호출</th><th scope="col">토큰</th><th scope="col">추정 비용(USD)</th><th scope="col">오류율</th><th scope="col">판단 번복</th><th scope="col">지연(ms)</th></tr></thead>
+<tbody>{% for row in report.debate %}<tr><td>{{ row.strategy }}</td><td>{{ row.calls }}</td><td>{{ row.get("usage", {}).values() | sum }}</td><td>{{ "%.6f" | format(row.get("cost_usd", 0)) }}</td><td>{{ row.error_rate }}</td><td>{{ row.reversals }}</td><td>{{ row.duration_ms }}</td></tr>{% endfor %}</tbody></table>
+</section>
+<section class="panel">
+<h2 class="text-lg font-semibold">포트폴리오 근거 위치</h2>
+<ul>{% for row in report.portfolio %}<li>{{ row.position }} · {{ row.mode }} · {{ '발견' if row.found else '미발견' }} · {{ row.input_characters }}자</li>{% endfor %}</ul>
+</section>
+<section class="panel">
+<h2 class="text-lg font-semibold">사람 검토 기준</h2>
+<p>기준 {{ report.handoff.threshold }} · 검증 표본에서 초안 가능 {{ report.handoff.held_out.coverage | round(3) }}</p>
+<p>예시 회귀 검사 · {{ '통과' if report.promotion_allowed else '실패' }}</p>
+</section>
+{% else %}<p>이 실행 환경에는 실험 결과를 불러오지 않았습니다.</p>{% endif %}
+{% endblock %}

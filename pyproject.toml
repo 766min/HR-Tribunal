@@ -1,0 +1,84 @@
+[project]
+name = "hr-tribunal"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi", "uvicorn", "jinja2", "python-multipart", "pypdf", "mcp<2",
+  "langgraph", "langgraph-checkpoint-postgres", "psycopg[binary,pool]",
+  "langchain", "langchain-openai", "langfuse",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "src"
+
+[project.optional-dependencies]
+nicegui = ["nicegui"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio>=1.5,<2", "httpx", "import-linter"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["postgres: requires HR_TEST_DATABASE_URL"]
+
+[tool.importlinter]
+root_package = "src"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Backend flows inward"
+type = "layers"
+layers = ["src.backend.adapters | src.backend.workflow", "src.backend.application", "src.backend.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Domain uses only shared errors from common"
+type = "forbidden"
+source_modules = ["src.backend.domain"]
+forbidden_modules = ["src.common"]
+ignore_imports = ["src.backend.domain.* -> src.common.errors"]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Backend core has no framework or integration dependencies"
+type = "forbidden"
+source_modules = ["src.backend.domain", "src.backend.application"]
+forbidden_modules = ["fastapi", "jinja2", "langgraph", "langchain", "langfuse", "pydantic", "psycopg", "mcp"]
+
+[[tool.importlinter.contracts]]
+name = "Frontend imports application and common only"
+type = "forbidden"
+source_modules = ["src.frontend"]
+forbidden_modules = ["src.backend.domain", "src.backend.workflow", "src.backend.adapters", "src.common.db", "src.mcp", "langgraph", "psycopg", "psycopg_pool", "mcp", "sqlite3"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "MCP imports shared code and backend ports only"
+type = "forbidden"
+source_modules = ["src.mcp"]
+forbidden_modules = ["src.backend", "src.frontend"]
+ignore_imports = ["src.mcp.*.* -> src.backend.application.ports"]
+unmatched_ignore_imports_alerting = "none"
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Common does not import feature modules"
+type = "forbidden"
+source_modules = ["src.common"]
+forbidden_modules = ["src.backend", "src.frontend", "src.mcp"]
+
+[[tool.importlinter.contracts]]
+name = "Backend cannot import UI, MCP or app assembly"
+type = "forbidden"
+source_modules = ["src.backend"]
+forbidden_modules = ["src.frontend", "src.mcp"]
+
+[[tool.importlinter.contracts]]
+name = "No circular imports between sibling modules"
+type = "acyclic_siblings"
+ancestors = ["src"]

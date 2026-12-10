@@ -1,0 +1,8 @@
+<section class="panel" id="review-status" aria-live="polite"{% if row.status in ["queued", "screening"] %} hx-get="/reviews/{{ row.id }}/status?watch={{ row.status }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <h2 class="text-lg font-semibold">심사 상태</h2>
+  <p>{{ row.status }}{% if row.recommendation is defined %} · {{ row.recommendation }}{% endif %}</p>
+  {% if row.error is defined %}<p>실패 원인 · {{ row.error.stage }} · {{ row.error.type }} · {{ row.error.message }} ({{ row.error.attempt }}회차)</p>{% endif %}
+  {% if row.publication is defined and row.publication.last_error %}<p>발행 기록 · {{ row.publication.attempts }}회 시도 · {{ row.publication.last_error }}</p>{% endif %}
+  {% if row.approval is defined %}<p>{{ row.approval.actor }} · {{ row.approval.decision }} · {{ row.approval.reason }}</p>{% endif %}
+  {% if row.url %}<a href="{{ row.url }}">발행 카드 열기</a>{% endif %}
+</section>

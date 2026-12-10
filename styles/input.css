@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@source "../src/frontend/templates";
+@layer components {
+  .panel { @apply rounded-xl border border-slate-200 bg-white p-4; }
+  button { @apply rounded-md bg-indigo-700 px-3 py-2 text-white hover:bg-indigo-800 focus-visible:outline-2; }
+  a { @apply text-indigo-700 underline-offset-4 hover:underline; }
+  td, th { @apply border-b border-slate-100 px-2 py-2; }
+  textarea { @apply block w-full rounded-md border border-slate-300 p-2; }
+}

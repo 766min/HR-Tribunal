@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.import_linter_cache/
+data/
+tools/
+docs/_replay/
+*.pyc

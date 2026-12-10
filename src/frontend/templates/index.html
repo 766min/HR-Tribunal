@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-3xl font-bold">지원서 심사</h1>
+  {% if demo_enabled %}<form method="post" action="/demo"><button>가상 지원서 심사</button></form>{% endif %}
+</section>
+<section class="panel">
+  {% if rows %}
+  <table class="w-full text-left">
+    <thead><tr><th scope="col">지원서</th><th scope="col">직무</th><th scope="col">진행 상태</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td><a href="/reviews/{{ row.id }}">{{ row.id }}</a></td><td>{{ row.role }}</td><td>{{ row.status }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p>{% if demo_enabled %}가상 지원서 한 건으로 심사를 시작할 수 있어요.{% else %}등록된 심사가 없습니다.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

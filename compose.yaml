@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: screener
+      POSTGRES_PASSWORD: demo-only
+      POSTGRES_DB: screener
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U screener -d screener"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  # `docker compose --profile app up`으로 실행할 때만 시작해요. 검토자 비밀번호는 이 파일에 적지 않고 명령을 실행하는 셸에서 받아요.
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HR_DATABASE_URL: postgresql://screener:demo-only@postgres:5432/screener
+      HR_REVIEWERS: ${HR_REVIEWERS:-}
+      HR_MODEL: ${HR_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "127.0.0.1:8190:8190"

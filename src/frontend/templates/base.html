@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}채용 심사{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js" defer></script><script src="/static/progress.js" defer></script>
+</head>
+<body class="bg-slate-100 text-slate-900">
+<header class="border-b border-slate-200 bg-white">
+  <nav aria-label="주 메뉴" class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+    <a class="font-semibold" href="/">채용 심사</a><a href="/operations">실험 및 운영</a>
+  </nav>
+</header>
+<main class="mx-auto max-w-5xl space-y-6 p-5">{% block body %}{% endblock %}</main>
+</body>
+</html>
